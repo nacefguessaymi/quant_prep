@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pixi/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.reports/
+*.egg-info/
+build/
+dist/

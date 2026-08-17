@@ -1,0 +1,82 @@
+[project]
+name = "quantdrill"
+version = "0.1.0"
+description = "Offline timed drills for mental-math trading assessments"
+authors = [{ name = "Nacef Guessaymi" }]
+requires-python = ">=3.12,<3.14"
+# The drill path has no third-party imports. polars/pydantic/loguru are
+# used only by quantdrill.analyze, which the CLI imports lazily.
+dependencies = []
+
+[project.optional-dependencies]
+analysis = ["polars>=1.35.2,<2", "pydantic>=2.10.6,<3", "loguru>=0.7.3,<0.8"]
+
+[project.scripts]
+quantdrill = "quantdrill.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["quantdrill"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W",      # pycodestyle / pyflakes
+  "I",                # isort
+  "N",                # pep8-naming
+  "UP",               # pyupgrade
+  "B",                # bugbear
+  "C4",               # comprehensions
+  "SIM",              # simplify
+  "RET",              # returns
+  "PTH",              # pathlib over os.path
+  "ARG",              # unused args
+  "PL",               # pylint
+  "RUF",
+]
+ignore = [
+  "PLR0911",  # branchy dispatch in checks.py is the clearest form
+  "PLR0912",
+  "PLR2004",  # magic numbers are the point in an arithmetic item bank
+  "S101",
+  "N817",     # `Fraction as F` is the convention across every item bank
+  "N806",     # A, B, C are polynomial coefficients in quadratic()
+  "RUF001",   # × ÷ − are deliberate: prompts mirror the real assessment
+  "RUF002",
+  "RUF003",
+  "E501",     # the _FACTS table and test signatures should not wrap
+  "PLR0913",  # run() legitimately takes six
+  "RUF005",   # terms + [answer] reads better than unpacking here
+  "RUF007",   # pairwise() over zip() — real, but not tonight
+  "PLW2901",  # line = line.strip() is fine
+  "UP038",    # isinstance tuple form is faster and clearer
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG001", "PLR2004"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+disallow_untyped_defs = true
+files = ["quantdrill"]
+
+[tool.basedpyright]
+typeCheckingMode = "standard"
+include = ["quantdrill"]
+reportMissingTypeStubs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.coverage.run]
+source = ["quantdrill"]
+omit = ["quantdrill/__main__.py"]

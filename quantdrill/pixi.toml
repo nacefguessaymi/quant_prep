@@ -1,0 +1,65 @@
+[workspace]
+name = "quantdrill"
+version = "0.1.0"
+description = "Offline timed drills for mental-math trading assessments"
+authors = ["Nacef Guessaymi <nacef@nacefguessaymi.com>"]
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[pypi-dependencies]
+quantdrill = { path = ".", editable = true }
+
+# The default environment is python and nothing else. Every drill task
+# runs here, so `pixi run drill` cannot be blocked by a third-party solve.
+[dependencies]
+python = ">=3.12,<3.14"
+
+# polars/pydantic/loguru are the ANALYSIS layer only, imported lazily by
+# quantdrill.analyze. Deliberately NOT solve-grouped with default: a shared
+# solve group would let a polars resolution failure take the drill env down
+# with it, which is the exact failure this split exists to prevent.
+[feature.analysis.dependencies]
+polars = ">=1.35.2,<2"
+pydantic = ">=2.10.6,<3"
+loguru = ">=0.7.3,<0.8"
+
+[feature.dev.dependencies]
+ruff = ">=0.11.10,<0.12"
+basedpyright = ">=1.29.1,<2"
+mypy = ">=1.6.0"
+pytest = ">=7.4.2"
+pytest-cov = ">=4.1.0"
+coverage = ">=7.3.1"
+pytest-html = ">=4.0.1"
+colorama = ">=0.4.6"
+
+[environments]
+analysis = ["analysis"]
+# dev needs analysis too, or mypy/basedpyright cannot resolve the polars
+# and pydantic imports in quantdrill/analyze.py and `types` fails.
+dev = ["dev", "analysis"]
+
+# One task per section of the US QR Grad PhD 2026/27 assessment.
+[tasks]
+odds = "python -m quantdrill odds"                # Beat The Odds   25 min
+seq = "python -m quantdrill numberlogic"          # NumberLogic     25 min
+rank = "python -m quantdrill likelihood"          # Likelihood-list 25 min
+iv = "python -m quantdrill intervals"             # Intervals       15 min
+books = "python -m quantdrill orderbooks"         # Orderbooks      15 min
+sim = "python -m quantdrill full"                 # all five, ~1h45m
+
+# Support drills. 80-in-8 is NOT a section on this assessment; it is kept
+# for general arithmetic conditioning only.
+tables = "python -m quantdrill tables"
+drill = "python -m quantdrill 80in8"
+log = "python -m quantdrill log"
+stats = { cmd = "python -m quantdrill stats", default-environment = "analysis" }
+check = "python -m quantdrill selftest"
+
+[feature.dev.tasks]
+test = "pytest -q"
+cov = "pytest --cov=quantdrill --cov-report=term-missing --html=.reports/pytest.html --self-contained-html"
+lint = { cmd = "ruff check . && ruff format --check ." }
+fix = { cmd = "ruff check --fix . && ruff format ." }
+types = { cmd = "basedpyright quantdrill && mypy quantdrill" }
+all = { depends-on = ["lint", "types", "test", "check"] }
