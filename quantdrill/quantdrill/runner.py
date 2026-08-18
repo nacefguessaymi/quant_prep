@@ -192,11 +192,11 @@ def run(
             if item.choices and item.kind != "rank":
                 for letter, opt in zip("ABCDE", item.choices, strict=False):
                     print(f"        {letter}) {opt}")
-            caret = (
-                f"        answer ={unit} "
-                if multiline
-                else f"{head}  {item.prompt} ={unit} "
-            )
+        caret = (
+            f"        answer ={unit} "
+            if multiline
+            else f"{head}  {item.prompt} ={unit} "
+        )
         t0 = time.monotonic()
         while True:
             try:
