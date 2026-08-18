@@ -184,16 +184,23 @@ def run(
         if remaining <= 0:
             print("\n  -- time --")
             break
-
-        if item.choices and item.kind != "rank":
-            for letter, opt in zip("ABCDE", item.choices, strict=False):
-                print(f"        {letter}) {opt}")
         unit = f" {item.unit}" if item.unit else ""
         head = f"[{i}/{len(items)} {_mmss(remaining)}]"
+        multiline = "\n" in item.prompt
+        if multiline:
+            print(f"{head}  {item.prompt}")
+            if item.choices and item.kind != "rank":
+                for letter, opt in zip("ABCDE", item.choices, strict=False):
+                    print(f"        {letter}) {opt}")
+            caret = (
+                f"        answer ={unit} "
+                if multiline
+                else f"{head}  {item.prompt} ={unit} "
+            )
         t0 = time.monotonic()
         while True:
             try:
-                raw = input(f"{head}  {item.prompt} ={unit} ")
+                raw = input(caret)
             except (EOFError, KeyboardInterrupt):
                 print()
                 session.elapsed = time.monotonic() - t_start
