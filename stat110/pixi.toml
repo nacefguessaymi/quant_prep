@@ -1,0 +1,14 @@
+[workspace]
+authors = ["Nacef Guessaymi <nacefguess@hotmail.com>"]
+channels = ['conda-forge']
+name = "stat110"
+platforms = ['osx-arm64']
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+python = ">=3.15.3,<3.16"
+matplotlib = ">=3.11.2,<4"
+click = ">=8.5.1,<9"
+loguru = ">=0.8.0,<0.9"
