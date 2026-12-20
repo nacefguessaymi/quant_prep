@@ -19,6 +19,8 @@ def prob_no_share(n: int) -> float:
     returns:
         probability no people share a birthday
     """
+    if n > 365:
+        return 0
     res = 1
     for i in range(n):
         res = res * (365 - i + 1)
