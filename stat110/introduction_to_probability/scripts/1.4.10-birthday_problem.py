@@ -62,7 +62,7 @@ def plotting() -> None:
 
 
 @click.command()
-@click.argument("--p", help="Probability trying to optimize for.")
+@click.option("--p", help="Probability trying to optimize for.")
 def calc_people_from_prob(p: float) -> None:
     """
     Calculates the nearest number of people
