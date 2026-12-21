@@ -1,5 +1,6 @@
 from loguru import logger
 from matplotlib import pyplot as plt
+from matplotlib import ticker as mtick
 import click
 
 
@@ -45,9 +46,20 @@ def prob_share(n: int) -> float:
     logger.info(
         "The probability of {} people sharing a birthday is {}",
         n,
-        1 - prob_no_share(n),
+        f"{1 - prob_no_share(n):.2%}",
     )
     return 1 - prob_no_share(n)
+
+
+def build_prob_db() -> list[float]:
+    """
+    Builds a list of probabilities for all
+    possible number of people.
+    """
+    prob_db: list[float] = []
+    for n in range(0, 365):
+        prob_db.append((1 - prob_no_share(n)) * 100)
+    return prob_db
 
 
 @click.command()
@@ -56,10 +68,16 @@ def plotting() -> None:
     Plots the probability function for
     all possible n people in prob_share
     """
-    res: list[float] = []
-    for n in range(365):
-        res.append(1 - prob_no_share(n))
-    plt.plot(res)
+    res: list[float] = build_prob_db()
+    fig = plt.figure(0)
+    ax = fig.add_subplot(1, 1, 1)
+    ax.plot(res, "k-")
+    ax.set_title(
+        "Probability of People Sharing a Birthday Accross Number of People in a Room"
+    )
+    ax.set_xlabel("Number of People in the Room")
+    ax.set_ylabel("Probability People Share a Birthday")
+    ax.yaxis.set_major_formatter(mtick.FormatStrFormatter("%.0f%%"))
     plt.show()
 
 
@@ -76,7 +94,14 @@ def calc_people_from_prob(p: float) -> None:
     returns:
         number of people needed in a room.
     """
-    raise NotImplementedError("I haven't figured out the math here quite yet...")
+    p = float(p)
+    prob_db = build_prob_db()
+    num_people = prob_db.index(min(prob_db, key=lambda x: (abs(x - p))))
+    logger.info(
+        "The number of people needed to have a probability of {}% is {}.",
+        p,
+        num_people,
+    )
 
 
 cli.add_command(prob_share)
